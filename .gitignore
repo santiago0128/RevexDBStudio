@@ -1,0 +1,14 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+out/
+
+# Datos locales
+*.rdb
+*.db
+*.sqlite
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

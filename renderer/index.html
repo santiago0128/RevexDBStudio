@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>RevexDBStudio</title>
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; worker-src 'self' blob:">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="toolbar">
+      <div class="brand"><span class="logo"></span>RevexDBStudio</div>
+      <button class="tbtn" id="btn-new-conn" title="Nueva conexión (Ctrl+Shift+N)"><span class="i i-plus"></span>Conexión</button>
+      <button class="tbtn" id="btn-new-console" title="Nueva consola (Ctrl+T)"><span class="i i-console"></span>Consola</button>
+      <span class="tsep"></span>
+      <button class="tbtn" id="btn-history" title="Historial de consultas (Ctrl+E)"><span class="i i-history"></span>Historial</button>
+      <button class="tbtn" id="btn-saved" title="Consultas guardadas (Ctrl+Shift+S)"><span class="i i-star"></span>Guardadas</button>
+      <span class="tsep"></span>
+      <button class="tbtn" id="btn-search" title="Buscar en todas las conexiones (Ctrl+P)"><span class="i i-search"></span>Buscar</button>
+      <span class="flex"></span>
+      <span id="tb-update" class="tb-update hidden"></span>
+      <span id="tb-conn" class="tb-conn"></span>
+      <button class="ibtn" id="btn-settings" title="Ajustes (Ctrl+,)"><span class="i i-gear"></span></button>
+    </header>
+
+    <div id="main">
+      <aside id="sidebar">
+        <div class="panel-head">
+          <span>Base de datos</span>
+          <span class="flex"></span>
+          <button class="ibtn" id="tree-add" title="Nueva conexión"><span class="i i-plus"></span></button>
+          <button class="ibtn" id="tree-refresh" title="Refrescar selección"><span class="i i-refresh"></span></button>
+          <button class="ibtn" id="tree-collapse" title="Contraer todo"><span class="i i-collapse"></span></button>
+        </div>
+        <div class="tree-filter"><input id="tree-filter" placeholder="Filtrar objetos cargados…" spellcheck="false"></div>
+        <div id="tree" tabindex="0"></div>
+      </aside>
+      <div id="sidebar-resizer" class="vresizer"></div>
+
+      <section id="workspace">
+        <div id="tabbar"></div>
+        <div id="tabcontent">
+          <div id="welcome">
+            <div class="welcome-inner">
+              <div class="welcome-logo"></div>
+              <h1>RevexDBStudio</h1>
+              <p>PostgreSQL · MySQL / MariaDB · SQL Server · Oracle · SQLite · ClickHouse · MongoDB · Redis</p>
+              <div class="shortcuts">
+                <div><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>N</kbd><span>Nueva conexión</span></div>
+                <div><kbd>Ctrl</kbd><kbd>T</kbd><span>Nueva consola</span></div>
+                <div><kbd>Ctrl</kbd><kbd>Enter</kbd><span>Ejecutar sentencia o selección</span></div>
+                <div><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Enter</kbd><span>Ejecutar script completo</span></div>
+                <div><kbd>Ctrl</kbd><kbd>E</kbd><span>Historial</span></div>
+                <div><kbd>Ctrl</kbd><kbd>P</kbd><span>Buscar tablas y columnas en todas las conexiones</span></div>
+                <div><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>E</kbd><span>Plan de ejecución</span></div>
+                <div><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd><span>Formatear SQL</span></div>
+                <div><kbd>Doble clic</kbd><span>Abrir datos de una tabla</span></div>
+              </div>
+              <button class="btn primary" id="welcome-new">Crear una conexión</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="history-resizer" class="vresizer hidden"></div>
+      <aside id="history" class="hidden">
+        <div class="panel-head">
+          <span class="ptabs"><span class="ptab active" data-p="history">Historial</span><span class="ptab" data-p="saved">Guardadas</span><span class="ptab" data-p="project">Proyecto</span></span>
+          <span class="flex"></span>
+          <button class="ibtn" id="hist-clear" title="Borrar historial mostrado"><span class="i i-trash"></span></button>
+          <button class="ibtn" id="hist-close" title="Cerrar"><span class="i i-close"></span></button>
+        </div>
+        <div class="hist-filters">
+          <input id="hist-search" placeholder="Buscar…" spellcheck="false">
+          <label class="chk"><input type="checkbox" id="hist-only-conn" checked> Solo la conexión activa</label>
+        </div>
+        <div id="hist-list"></div>
+      </aside>
+    </div>
+
+    <footer id="statusbar">
+      <span id="st-left"></span>
+      <span id="st-tx" class="hidden"></span>
+      <span class="flex"></span>
+      <span id="st-right"></span>
+    </footer>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="ctxmenu" class="hidden"></div>
+  <div id="toasts"></div>
+
+  <!-- Bibliotecas UMD: deben cargarse ANTES del cargador AMD de Monaco -->
+  <script src="../src/shared/sqlsplit.js"></script>
+  <script src="../src/shared/ddlgen.js"></script>
+  <script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+  <script src="grid.js"></script>
+  <script src="app.js"></script>
+  <script src="features/panels.js"></script>
+  <script src="features/settings.js"></script>
+  <script src="features/explain.js"></script>
+  <script src="features/er.js"></script>
+  <script src="features/designer.js"></script>
+  <script src="features/importer.js"></script>
+  <script src="features/compare.js"></script>
+  <script src="features/charts.js"></script>
+  <script src="features/phase2.js"></script>
+  <script src="features/phase3.js"></script>
+  <script src="features/loop.js"></script>
+</body>
+</html>

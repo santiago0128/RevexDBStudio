@@ -1,0 +1,148 @@
+{
+  "name": "revexdbstudio",
+  "productName": "RevexDBStudio",
+  "version": "1.3.0",
+  "description": "RevexDBStudio: gestor de bases de datos de escritorio (PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, SQLite, ClickHouse, MongoDB, Redis)",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:win:firmado": "electron-builder --win --publish never -c.win.signAndEditExecutable=true"
+  },
+  "dependencies": {
+    "@clickhouse/client": "^1.26.0",
+    "better-sqlite3": "^13.2.0",
+    "chart.js": "^4.6.3",
+    "electron-updater": "^6.8.11",
+    "monaco-editor": "^0.52.2",
+    "mongodb": "^7.10.0",
+    "mssql": "^11.0.1",
+    "mysql2": "^3.11.5",
+    "oracledb": "^26.1.0",
+    "pg": "^8.13.1",
+    "redis": "^6.4.0",
+    "sql-formatter": "^15.10.0",
+    "ssh2": "^1.17.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^25.1.8",
+    "pe-library": "^1.0.1",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "com.revex.dbstudio",
+    "productName": "RevexDBStudio",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "renderer/**/*",
+      "!build/**",
+      "!node_modules/cpu-features/**",
+      "!node_modules/ssh2/lib/protocol/crypto/build/**",
+      "!**/*.map",
+      "!node_modules/better-sqlite3/deps/**",
+      "!node_modules/better-sqlite3/src/**",
+      "!node_modules/better-sqlite3/binding.gyp",
+      "!node_modules/monaco-editor/{dev,esm,min-maps}/**",
+      "!node_modules/monaco-editor/min/vs/nls.messages.*.js",
+      "!node_modules/@azure/msal-browser/**",
+      "!node_modules/@azure/*/dist/{browser,esm,workerd,react-native}/**",
+      "!node_modules/@azure/msal-common/dist/**",
+      "!node_modules/xlsx/{dist,bin,types}/**",
+      "node_modules/xlsx/dist/cpexcel.js",
+      "!node_modules/xlsx/{xlsx.mjs,formats.png,jszip.js}",
+      "!node_modules/codepage/**",
+      "!node_modules/{mongodb,bson,mssql,tedious,mysql2,@redis/*}/src/**",
+      "!node_modules/sql-formatter/{bin,lib}/**",
+      "!node_modules/chart.js/{auto,helpers,types}/**",
+      "!node_modules/**/*.{md,markdown,ts,mts,cts,flow}",
+      "!node_modules/**/{CHANGELOG,HISTORY,README}*",
+      "!node_modules/sql-formatter/dist/{cjs,esm}/**",
+      "!node_modules/chart.js/dist/{chunks,controllers,core,elements,helpers,platform,plugins,scales,types}/**",
+      "!node_modules/chart.js/dist/{chart.cjs,chart.js,chart.umd.js}"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/prebuilds/**",
+      "node_modules/oracledb/build/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.icns",
+      "artifactName": "RevexDBStudio-${version}-mac-${arch}.${ext}",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSHumanReadableCopyright": "Copyright © 2026 Revex",
+        "LSApplicationCategoryType": "public.app-category.developer-tools"
+      }
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Development",
+      "artifactName": "RevexDBStudio-${version}.${ext}"
+    },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "icon": "build/icon.png",
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "RevexDBStudio",
+      "artifactName": "RevexDBStudio-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "RevexDBStudio-Portable-${version}.${ext}"
+    },
+    "afterPack": "build/afterPack.js",
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://configura-la-url-en-ajustes.invalid/revexdbstudio/"
+      }
+    ],
+    "npmRebuild": false,
+    "electronLanguages": [
+      "es",
+      "en"
+    ]
+  },
+  "author": "Revex"
+}

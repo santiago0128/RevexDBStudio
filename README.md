@@ -1,0 +1,178 @@
+# RevexDBStudio
+
+Gestor de bases de datos de escritorio al estilo de DataGrip, hecho con Electron.
+
+**Motores:** PostgreSQL · MySQL / MariaDB · SQL Server · Oracle · SQLite · ClickHouse · MongoDB · Redis
+
+## Instalación y uso (desde el código)
+
+Requisitos: [Node.js](https://nodejs.org) 18 o superior.
+
+```bash
+npm install     # dependencias + módulo de SQLite compilado para Electron
+npm start       # abre la aplicación
+```
+
+### Generar los ejecutables
+
+```bash
+npm run dist:win          # instalador .exe + versión portable (carpeta dist/)
+npm run dist:win:firmado  # igual, pero firmando el .exe (ver «Firma digital»)
+npm run dist:mac          # .dmg (solo desde una Mac)
+npm run dist:linux        # AppImage
+```
+
+## Funciones
+
+### Conexiones
+- Varias conexiones a la vez, de cualquier motor, con color propio.
+- **Modo de protección** por conexión:
+  - *Confirmar cambios*: pide confirmación antes de ejecutar INSERT, UPDATE, DELETE, DROP, ALTER…
+  - *Solo lectura*: bloquea cualquier modificación. En PostgreSQL, MySQL, Oracle, ClickHouse y SQLite la sesión también se abre en modo solo lectura en el servidor, como segunda barrera.
+- **Túnel SSH** con contraseña o clave privada (con frase de paso opcional).
+- MongoDB acepta URI completa (`mongodb+srv://…`). SQL Server acepta `servidor\INSTANCIA`.
+- Contraseñas (de la base de datos y de SSH) cifradas con el almacén seguro del sistema operativo.
+
+### Consola
+- Editor Monaco (el de VS Code), con autocompletado de tablas, columnas (también por alias), rutinas, palabras clave y funciones.
+- `Ctrl+Enter` ejecuta la sentencia bajo el cursor o la selección; `Ctrl+Shift+Enter`, el script completo.
+- **Detener** cancela la consulta en curso (PostgreSQL, MySQL/MariaDB, SQL Server, Oracle y ClickHouse).
+- **Formatear SQL** con `Ctrl+Alt+L` (según el dialecto de cada motor).
+- **Parámetros**: escribe `WHERE id = :id` y la app pide el valor antes de ejecutar (recuerda los últimos valores).
+- **Plan de ejecución** (`Ctrl+Shift+E`): árbol visual con costo, filas estimadas y reales, tiempo, y avisos de recorridos completos o estimaciones desviadas. En PostgreSQL y MySQL/MariaDB se puede ejecutar con ANALYZE para ver tiempos reales.
+- **Consultas guardadas** (`Ctrl+S`), organizadas en carpetas y asociadas o no a una conexión.
+- Historial con búsqueda.
+- MongoDB: sintaxis de mongosh (`db.clientes.find({...}).sort({...}).limit(20)`, `aggregate`, `insertOne`, `show collections`, `use otra_base`…).
+- Redis: un comando por línea (`GET clave`, `HGETALL usuario:1`, `SCAN 0 MATCH sesion:*`…).
+
+### Explorador y estructura
+- Árbol: esquemas → tablas, vistas, rutinas → columnas, índices, claves foráneas. En Redis, las claves con su tipo; en MongoDB, colecciones y campos detectados.
+- **Ver DDL** de tablas, vistas y rutinas.
+- **Diseñador de tablas**: crear tablas o modificar las existentes (añadir, renombrar, borrar y cambiar columnas; índices; claves foráneas en tablas nuevas) viendo el SQL antes de ejecutarlo.
+- **Diagrama entidad-relación** automático: arrastrar tablas, zoom, ver solo claves, buscar, exportar a SVG o PNG.
+- **Buscador global** (`Ctrl+P`) de tablas, columnas y rutinas en todas las conexiones abiertas.
+- **Comparar esquemas** (por ejemplo desarrollo contra producción, incluso entre motores distintos): lista de diferencias y script para igualar el destino. Los borrados salen comentados por seguridad.
+
+### Datos
+- Grilla virtualizada y editable, con cambios pendientes que se aplican en una transacción (`Ctrl+S`).
+- **Seguir claves foráneas**: `Ctrl+clic` en una celda con FK abre la fila relacionada.
+- Filtros `WHERE` / `ORDER BY` (en MongoDB, filtro y orden en JSON) y filtrar por el valor de una celda.
+- Edición también en MongoDB (por `_id`) y en Redis (strings, hashes, listas, sets y sorted sets).
+- **Importar CSV, TSV, Excel u ODS** a una tabla existente o nueva, con tipos deducidos, emparejamiento de columnas y conversión de coma decimal.
+- **Exportar** a CSV, TSV, JSON, SQL INSERT o Markdown.
+- **Gráficas rápidas** desde cualquier resultado: barras, líneas, área, torta, dona y dispersión, con agrupación y orden. Se pueden guardar en PNG.
+
+### Novedades de la versión 1.3
+- **Editar más registros**: las tablas sin clave primaria también se editan (cada fila se identifica por todos sus valores; si hay filas idénticas, el cambio se rechaza sin guardar nada). Los resultados de una consulta a una sola tabla se editan igual que la tabla; si falta la clave primaria en el SELECT, un enlace la añade y vuelve a ejecutar. Cuando un resultado no se puede editar, el pie dice por qué.
+- **Esquema por consola**: el selector «Esquema» de la consola hace que `SELECT * FROM clientes` busque la tabla en ese esquema, sin escribirlo delante. También lo usan el autocompletado, ir a la tabla y el plan de ejecución. «Nueva consola» sobre un esquema del árbol ya la abre en ese esquema. PostgreSQL, MySQL/MariaDB, Oracle, ClickHouse y MongoDB (base de datos). SQL Server no permite cambiar el esquema por defecto de la sesión.
+- **Ejecutar en bucle** (botón «↻ Bucle» o menú Consulta): repite la sentencia o el script hasta un **máximo obligatorio** de veces, con pausa opcional. Se detiene antes si hay un error, si pulsas Detener o, si lo marcas, cuando ya no afecta ni devuelve filas (borrados por lotes). Al terminar muestra un resumen por repetición.
+- **Más rápida y ligera**: Electron 45 (corrige la lentitud de las apps Electron en macOS 26 Tahoe), arranque en la mitad de tiempo, bibliotecas que se cargan solo al usarse y un paquete un 20 % más pequeño.
+- **Mac**: barra de título integrada, atajos con ⌘ ⇧ ⌥ y menús en español.
+
+### Herramientas (versión 1.2)
+- **Plantillas de código**: escribe `sel`, `ins`, `upd`, `join`, `gb`, `dup`, `cte`… y pulsa `Tab`. Crea las tuyas en Ajustes.
+- **Errores marcados en el editor**: la parte con el error queda subrayada en rojo.
+- **Ir a la tabla**: `Ctrl+clic`, `F4` o `Ctrl+B` sobre el nombre de una tabla en la consola.
+- **Resultados fijados**: la chincheta de una pestaña de resultado la conserva al volver a ejecutar.
+- **Vista de formulario**: una fila en vertical, editable, con `Alt+←/→` para moverse.
+- **Comparar datos** de dos tablas (incluso entre motores distintos) y generar o aplicar el script de sincronización.
+- **Copiar una tabla a otra conexión**, adaptando los tipos al motor de destino.
+- **Generar datos de prueba** realistas que respetan las claves foráneas.
+- **Monitor de sesiones** con actualización automática: cancelar consultas o terminar sesiones.
+- **Tamaño de tablas e índices** con barras y aviso de índices sin uso.
+- **Usuarios y permisos**: ver permisos, otorgar o quitar, y plantillas para crear usuarios.
+- **Respaldar y restaurar** (pg_dump / mysqldump si están instalados; si no, un script SQL propio. SQLite: copia completa del archivo; MongoDB: JSON).
+- **Proyectos**: abre una carpeta con tus scripts `.sql` (pestaña «Proyecto» del panel lateral); `Ctrl+S` guarda el archivo.
+- **Exportar e importar conexiones** (sin contraseñas) para compartirlas con el equipo.
+- **Bloqueo con PIN** al abrir la app y tras un tiempo de inactividad (`Ctrl+L` bloquea al instante).
+- **Registro de auditoría** de lo ejecutado en conexiones protegidas (o con la auditoría activada), con exportación a CSV.
+- **Asistente de IA** (`Ctrl+I`): escribe SQL a partir de una petición en lenguaje natural, explica u optimiza la consulta. Funciona con Claude (Anthropic) o cualquier API compatible con OpenAI, incluido Ollama en local. Solo se envía la estructura del esquema, nunca los datos de las tablas. La clave se guarda cifrada.
+
+### Experiencia
+- Tema oscuro y claro, tamaño de letra del editor y de la grilla, límites de filas.
+- Actualizaciones automáticas (ver abajo).
+
+## Atajos de teclado
+
+| Atajo | Acción |
+| --- | --- |
+| `Ctrl+Shift+N` | Nueva conexión |
+| `Ctrl+T` | Nueva consola |
+| `Ctrl+W` | Cerrar pestaña |
+| `Ctrl+Enter` / `Ctrl+Shift+Enter` | Ejecutar sentencia / script |
+| `Ctrl+Shift+E` | Plan de ejecución |
+| `Ctrl+Alt+L` | Formatear SQL |
+| `Ctrl+S` | Guardar consulta (consola) / enviar cambios (tabla) |
+| `Ctrl+P` | Buscador global |
+| `Ctrl+E` / `Ctrl+Shift+S` | Historial / consultas guardadas |
+| `Ctrl+,` | Ajustes |
+| `Ctrl+clic` | Abrir la fila relacionada (clave foránea) / la tabla bajo el cursor (consola) |
+| `F4` / `Ctrl+B` | Ir a la tabla bajo el cursor |
+| `Ctrl+I` | Asistente de IA |
+| `Ctrl+L` | Bloquear la app (si hay PIN) |
+| `Tab` | Expandir una plantilla de código |
+
+## macOS
+
+Hay dos versiones: **arm64** para Mac con chip Apple (M1, M2, M3, M4…) e **x64** para Mac con Intel. Requiere macOS 13 (Ventura) o posterior.
+
+1. Descomprime el `.zip` (doble clic) y arrastra **RevexDBStudio.app** a la carpeta **Aplicaciones**.
+2. La primera vez macOS avisa de que no puede verificar al desarrollador, porque la app no está firmada con un certificado de Apple. Para abrirla:
+   - Clic derecho sobre la app → **Abrir** → **Abrir**; o
+   - Intenta abrirla, ve a **Ajustes del Sistema → Privacidad y seguridad** y pulsa **Abrir igualmente**.
+   Solo hace falta la primera vez.
+3. Si aun así dice que la app «está dañada», ejecuta en Terminal: `xattr -cr /Applications/RevexDBStudio.app`
+
+En Mac las actualizaciones no se instalan solas (macOS no lo permite sin la firma de Apple): la app avisa cuando hay versión nueva y abre la página de descarga. Para el aviso, sube `latest-mac.yml` junto a los `.zip` en la URL de actualizaciones.
+
+Compilar para Mac: `npm run dist:mac`. Desde Linux se genera la app sin firmar; después se firma en modo ad hoc con `rcodesign sign RevexDBStudio.app` (desde un Mac: `codesign --force --deep -s - RevexDBStudio.app`). Para quitar el aviso de macOS hace falta una cuenta de Apple Developer (99 USD/año), firmar con «Developer ID Application» y notarizar.
+
+## Actualizaciones automáticas
+
+1. Compila con `npm run dist:win`. En `dist/` quedan `RevexDBStudio-Setup-X.Y.Z.exe` y `latest.yml`.
+2. Sube **ambos archivos** a una carpeta web pública (tu hosting, un bucket S3, GitHub Pages…).
+3. En la app: **Ajustes → Actualizaciones automáticas**, escribe la URL de esa carpeta.
+
+Para publicar una versión nueva, sube el `version` en `package.json`, compila y reemplaza los dos archivos. Las instalaciones la descargan solas y la instalan al cerrar. La versión portable no se actualiza sola.
+
+## Firma digital (para quitar el aviso de SmartScreen)
+
+Necesitas un certificado de firma de código (OV o EV) de una autoridad como DigiCert, Sectigo o SSL.com. Con el archivo `.pfx`, en Windows:
+
+```powershell
+$env:CSC_LINK = "C:\ruta\certificado.pfx"
+$env:CSC_KEY_PASSWORD = "contraseña-del-certificado"
+npm run dist:win:firmado
+```
+
+Los certificados EV dan reputación inmediata ante SmartScreen; los OV la ganan con el tiempo y las descargas.
+
+## Estructura
+
+```
+main.js                     Proceso principal (ventana, menú, IPC, actualizaciones)
+preload.js                  Puente seguro entre la interfaz y el proceso principal
+src/db/                     Un driver por motor + base común y gestor de conexiones (SSH, modos)
+src/shared/sqlsplit.js      Divisor de sentencias y clasificador de solo lectura
+src/shared/ddlgen.js        Generación de DDL: crear/modificar tablas, comparar esquemas
+src/importer.js             Lectura de CSV / Excel / ODS
+src/export.js               Formatos de exportación
+src/store.js                Conexiones, historial, consultas guardadas, ajustes, auditoría, PIN y secretos
+src/admin.js                Sesiones, tamaños, usuarios y permisos por motor
+src/datatools.js            Comparar y copiar datos, datos de prueba, respaldos y restauración
+src/ai.js                   Asistente de IA
+renderer/                   Interfaz (app.js, grid.js y features/)
+build/                      Icono, script afterPack y módulo SQLite para Windows
+```
+
+Los datos de la app se guardan en `%APPDATA%\RevexDBStudio` (Windows), `~/Library/Application Support/RevexDBStudio` (macOS) o `~/.config/RevexDBStudio` (Linux).
+
+## Limitaciones conocidas
+
+- MongoDB y Redis no permiten cancelar una consulta en curso. En SQLite la consulta se ejecuta en un hilo aparte: «Detener» la abandona al instante.
+- La comparación de datos lee hasta 200.000 filas por tabla.
+- El monitor de sesiones, el de usuarios y el de tamaños no están disponibles en todas sus partes para todos los motores (por ejemplo, SQLite no tiene sesiones ni usuarios).
+- SQLite no permite cambiar el tipo de una columna existente (el diseñador lo avisa).
+- ClickHouse se abre en solo lectura en la grilla (no tiene UPDATE por fila).
+- Las transacciones de MongoDB requieren replica set: allí los cambios de la grilla se aplican en orden, sin transacción.
+- Columnas binarias (BLOB, bytea, varbinary): se muestran en hexadecimal y no se editan desde la grilla.
