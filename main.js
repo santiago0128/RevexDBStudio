@@ -454,10 +454,13 @@ handle('app:info', () => ({
 /* ---------- Actualizaciones automáticas ---------- */
 let updater = null;
 const MANUAL_UPDATES = process.platform === 'darwin';
+// Por defecto las versiones se publican en GitHub Releases; en Ajustes se puede poner otra URL
+const DEFAULT_UPDATE_URL = 'https://github.com/santiago0128/RevexDBStudio/releases/latest/download/';
+const updateUrl = () => ((store.getState().settings || {}).updateUrl || '').trim() || DEFAULT_UPDATE_URL;
 function sendUpdate(status, extra = {}) { if (win) win.webContents.send('update', { status, ...extra }); }
 
 function configureUpdater() {
-  const url = ((store.getState().settings || {}).updateUrl || '').trim();
+  const url = updateUrl();
   if (!app.isPackaged || !url || process.env.PORTABLE_EXECUTABLE_FILE) return null;
   if (!updater) {
     updater = require('electron-updater').autoUpdater;
@@ -486,8 +489,11 @@ handle('update:check', async () => {
   return { current: app.getVersion(), latest: r && r.updateInfo ? r.updateInfo.version : null, manual: MANUAL_UPDATES };
 });
 handle('update:download', () => {
-  const url = ((store.getState().settings || {}).updateUrl || '').trim();
+  let url = updateUrl();
   if (!/^https?:\/\//i.test(url)) throw new Error('Configura la URL de actualizaciones en Ajustes.');
+  // En GitHub se abre la página de la versión, no la carpeta de descarga directa
+  const gh = /^(https:\/\/github\.com\/[^/]+\/[^/]+)\/releases\/(?:latest\/)?download\/?/i.exec(url);
+  if (gh) url = `${gh[1]}/releases/latest`;
   shell.openExternal(url);
   return true;
 });

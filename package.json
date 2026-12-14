@@ -135,14 +135,20 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://configura-la-url-en-ajustes.invalid/revexdbstudio/"
+        "url": "https://github.com/santiago0128/RevexDBStudio/releases/latest/download/"
       }
     ],
     "npmRebuild": false,
     "electronLanguages": [
       "es",
-      "en"
+      "es-419",
+      "en",
+      "en-US"
     ]
   },
-  "author": "Revex"
+  "author": "Revex",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santiago0128/RevexDBStudio.git"
+  }
 }

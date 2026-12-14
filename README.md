@@ -127,13 +127,29 @@ En Mac las actualizaciones no se instalan solas (macOS no lo permite sin la firm
 
 Compilar para Mac: `npm run dist:mac`. Desde Linux se genera la app sin firmar; después se firma en modo ad hoc con `rcodesign sign RevexDBStudio.app` (desde un Mac: `codesign --force --deep -s - RevexDBStudio.app`). Para quitar el aviso de macOS hace falta una cuenta de Apple Developer (99 USD/año), firmar con «Developer ID Application» y notarizar.
 
+## Descargas
+
+Las versiones compiladas están en **[Releases](https://github.com/santiago0128/RevexDBStudio/releases/latest)**:
+
+| Sistema | Archivo |
+|---|---|
+| Windows (instalador) | `RevexDBStudio-Setup-X.Y.Z.exe` |
+| Windows (portable, sin instalar) | `RevexDBStudio-Portable-X.Y.Z.exe` |
+| Mac con chip Apple (M1–M4) | `RevexDBStudio-X.Y.Z-mac-arm64.zip` |
+| Mac con Intel | `RevexDBStudio-X.Y.Z-mac-x64.zip` |
+
+Windows puede mostrar el aviso de SmartScreen y macOS el de «desarrollador no verificado» porque las apps no están firmadas con un certificado comercial (ver más abajo).
+
 ## Actualizaciones automáticas
 
-1. Compila con `npm run dist:win`. En `dist/` quedan `RevexDBStudio-Setup-X.Y.Z.exe` y `latest.yml`.
-2. Sube **ambos archivos** a una carpeta web pública (tu hosting, un bucket S3, GitHub Pages…).
-3. En la app: **Ajustes → Actualizaciones automáticas**, escribe la URL de esa carpeta.
+La app busca versiones nuevas en los Releases de este repositorio (`latest.yml` para Windows y `latest-mac.yml` para Mac). En **Ajustes → Actualizaciones automáticas** se puede poner otra URL.
 
-Para publicar una versión nueva, sube el `version` en `package.json`, compila y reemplaza los dos archivos. Las instalaciones la descargan solas y la instalan al cerrar. La versión portable no se actualiza sola.
+Para publicar una versión nueva:
+1. Sube el `version` en `package.json`.
+2. Compila: `npm run dist:win` y `npm run dist:mac`.
+3. Crea un Release en GitHub con la etiqueta `vX.Y.Z` y adjunta los instaladores, **`latest.yml`** y **`latest-mac.yml`**. Márcalo como «latest».
+
+El instalador de Windows descarga la versión nueva sola y la instala al cerrar. En Mac (sin firma de Apple) la app avisa y abre la página de descarga. La versión portable de Windows no se actualiza sola.
 
 ## Firma digital (para quitar el aviso de SmartScreen)
 

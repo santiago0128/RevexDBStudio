@@ -37,7 +37,7 @@ async function openSettings() {
       </div>
     </div>
     <div class="sgroup"><div class="stitle">Actualizaciones automáticas</div>
-      <div class="field"><label>URL donde publicas las versiones nuevas</label><input type="text" name="updateUrl" placeholder="https://midominio.com/descargas/revexdbstudio/" spellcheck="false"></div>
+      <div class="field"><label>URL donde publicas las versiones nuevas</label><input type="text" name="updateUrl" placeholder="Vacío = GitHub (santiago0128/RevexDBStudio · Releases)" spellcheck="false"></div>
       <div class="hint">En esa carpeta web deben estar el instalador nuevo y el archivo <code>latest.yml</code> que se genera al compilar (carpeta <code>dist</code>). La app la revisa al abrirse, descarga la versión nueva en segundo plano y la instala al cerrar. Solo funciona con la versión instalada, no con la portable.</div>
       <div class="row-btns"><button class="btn" data-a="check">Buscar actualizaciones ahora</button><span class="upd-result"></span></div>
     </div>
