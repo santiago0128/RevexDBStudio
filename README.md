@@ -62,6 +62,14 @@ npm run dist:linux        # AppImage
 - **Exportar** a CSV, TSV, JSON, SQL INSERT o Markdown.
 - **Gráficas rápidas** desde cualquier resultado: barras, líneas, área, torta, dona y dispersión, con agrupación y orden. Se pueden guardar en PNG.
 
+### Novedades de la versión 1.5
+- **Asistente de IA con tu suscripción, sin clave de API**: en Ajustes → Asistente de IA elige «Claude Code» (plan Pro, Max, Team o Enterprise de Claude) o «Codex» (ChatGPT Plus, Business o Enterprise). La app usa la herramienta oficial de terminal que tienes instalada y con sesión iniciada; nunca ve ni guarda tus credenciales. Botón «Comprobar conexión» para verificar la instalación y la sesión.
+  - Claude Code: `curl -fsSL https://claude.ai/install.sh | bash` y después `claude` para iniciar sesión.
+  - Codex: `npm i -g @openai/codex` y después `codex login`.
+- **Relaciones deducidas por el nombre**: en bases sin FOREIGN KEY declaradas (habitual en MySQL), columnas como `customer_id` muestran la flecha **→** hacia la tabla `customer`/`customers` por su `id`.
+- Las consultas con el nombre de la tabla entre comillas (`` `tabla` `` o `"tabla"`) ya se reconocen para editar el resultado y seguir relaciones.
+- **Barra de la consola más limpia**: grupos claros, conexión y base en un solo control, auto-commit como interruptor y el tiempo de ejecución en la cabecera de resultados.
+
 ### Novedades de la versión 1.4
 - **Diseño nuevo con identidad propia**: paleta «tinta» con acento iris, tipografías Instrument Sans y JetBrains Mono incluidas en la app (se ven igual en Windows y Mac), pestañas y botones rediseñados y una pantalla de inicio con tus conexiones.
 - **Asistente de IA en panel lateral** (botón «Asistente» o Ctrl/⌘+I): conversación por consola, modos Escribir SQL / Explicar / Optimizar, sugerencias a partir de tus tablas, SQL con colores y botones para insertarlo, ejecutarlo o copiarlo. Recuerda el contexto para preguntas de seguimiento.
