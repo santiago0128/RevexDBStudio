@@ -881,9 +881,70 @@ kbd { background: var(--bg3); border-color: var(--line2); border-radius: 5px; co
 .tabpane { container-type: inline-size; }
 .pane-toolbar { overflow: hidden; }
 .pane-toolbar .schema-select { min-width: 0; flex-shrink: 1; }
-@container (max-width: 860px) {
-  .console-pane .pane-toolbar .btn { font-size: 0; gap: 0; padding: 0 8px; }
-  .console-pane .pane-toolbar .btn .i { margin: 0; }
-  .console-pane .pane-toolbar .maxrows-label, .console-pane .pane-toolbar label.chk { font-size: 0; }
-  .console-pane .pane-toolbar label.chk input { margin: 0; font-size: 12px; }
 }
+
+/* ===== Barra de la consola (1.4.1): tres grupos claros ===== */
+.pane-toolbar.ctb { height: 44px; gap: 10px; padding: 0 10px; }
+.ctb .btn { height: 28px; border-radius: 7px; font-size: 12.5px; }
+.ctb-run { display: flex; align-items: center; gap: 2px; flex: none; }
+.ctb .btn.run { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; padding: 0 13px 0 10px; margin-right: 4px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 4px 14px -6px var(--accent); }
+.ctb .btn.run:hover { background: var(--accent2); }
+.ctb .btn.run .i { color: #fff; }
+.ctb .btn.ghost { color: var(--fg2); padding: 0 9px; }
+.ctb .btn.ghost:hover { color: var(--fg); }
+.ctb .btn.ghost .i { opacity: .8; }
+.ctb .btn.stop:disabled { display: none; }
+.ctb .btn.stop { color: var(--err); }
+.ctb .btn.stop .i { color: var(--err); opacity: 1; }
+.ctb-tools { display: flex; align-items: center; gap: 1px; padding-left: 10px; border-left: 1px solid var(--line); height: 20px; flex: none; }
+.ctb-tools .ibtn { width: 28px; height: 28px; }
+.ctb .mode-chip:empty { display: none; }
+.ctb-ctx { display: flex; align-items: center; gap: 0; height: 28px; min-width: 0; flex: 0 1 auto; padding: 0 2px 0 9px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; transition: border-color .12s; }
+.ctb-ctx:hover, .ctb-ctx:focus-within { border-color: var(--line2); }
+.ctb-ctx > .i { width: 13px; height: 13px; -webkit-mask-size: 13px; mask-size: 13px; background: var(--fg3); flex: none; margin-right: 2px; }
+.ctb .ctb-ctx select { -webkit-appearance: none; appearance: none; height: 26px; border: 0; background: transparent; color: var(--fg); font-size: 12.5px;
+  padding: 0 20px 0 5px; min-width: 0; text-overflow: ellipsis; cursor: pointer; border-radius: 6px; field-sizing: content;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%238a83a0' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat; background-position: right 6px center; background-size: 9px 6px; }
+.ctb .ctb-ctx select:hover { background-color: var(--bg3); }
+.ctb .ctb-ctx .conn-select { max-width: 220px; color: var(--fg2); }
+.ctb .ctb-ctx .schema-select { max-width: 200px; font-weight: 600; }
+.ctx-sep { color: var(--fg3); font-size: 13px; padding: 0 1px; flex: none; }
+/* Auto-commit como interruptor */
+.ctb .tx-ctl { flex: none; gap: 6px; }
+.ctb .tx-ctl .chk { gap: 7px; font-size: 12px; color: var(--fg2); cursor: pointer; }
+.ctb .tx-ctl .chk input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 26px; height: 15px; border-radius: 8px; background: var(--bg4);
+  border: 1px solid var(--line2); position: relative; cursor: pointer; transition: background .15s, border-color .15s; flex: none; }
+.ctb .tx-ctl .chk input[type=checkbox]::after { content: ""; position: absolute; top: 1px; left: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--fg2); transition: transform .15s, background .15s; }
+.ctb .tx-ctl .chk input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+.ctb .tx-ctl .chk input[type=checkbox]:checked::after { transform: translateX(11px); background: #fff; }
+.ctb .tx-ctl .chk input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctb-limit { display: flex; align-items: center; height: 28px; flex: none; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding-left: 9px; font-size: 12px; color: var(--fg3); cursor: text; }
+.ctb-limit:focus-within { border-color: var(--accent); }
+.ctb .ctb-limit input[type=number] { width: 58px; height: 26px; border: 0; background: transparent; text-align: right; padding: 0 9px 0 4px; color: var(--fg); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.ctb .ctb-limit input::-webkit-inner-spin-button, .ctb .ctb-limit input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* El estado de la ejecución vive en la cabecera de resultados, no en la barra */
+.rhead { display: flex; align-items: center; height: 30px; background: var(--bg2); border-bottom: 1px solid var(--line); flex: none; min-width: 0; }
+.rhead .rtabs { flex: 1; min-width: 0; height: 30px; border-bottom: 0; background: transparent; }
+.rhead .run-state { padding: 0 12px; white-space: nowrap; font-size: 11.5px; color: var(--fg3); font-variant-numeric: tabular-nums; }
+.rhead .run-state:empty { display: none; }
+@container (max-width: 980px) {
+  .ctb .btn.ghost { font-size: 0; gap: 0; padding: 0 7px; }
+  .ctb .btn.ghost .i { margin: 0; }
+  .ctb-limit span { display: none; }
+  .ctb-limit { padding-left: 2px; }
+  .ctb .ctb-ctx .conn-select { max-width: 150px; }
+}
+@container (max-width: 720px) {
+  .ctb .btn.run { font-size: 0; gap: 0; padding: 0 9px; }
+  .ctb .tx-ctl .chk { font-size: 0; gap: 0; }
+  .ctb .ctb-ctx .conn-select { max-width: 110px; }
+  .ctb .ctb-ctx .schema-select { max-width: 130px; }
+}
+/* Flecha de relación: visible siempre, con el color de acento */
+.grid td .fkgo { opacity: 1 !important; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 16px; margin-left: 6px;
+  border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; line-height: 1; vertical-align: 0; cursor: pointer; }
+.grid td .fkgo:hover { background: var(--accent); color: #fff; }
+.fkgo-hint { color: var(--accent); }

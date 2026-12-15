@@ -194,7 +194,7 @@ function rowKey(pk, columns, types) {
 function simpleSelectTarget(connId, sql, schemaHint) {
   if (!isSqlConn(connId)) return null;
   const engine = dialectOf(connId);
-  const clean = stripSql(sql, engine).replace(/\s+/g, ' ').trim().replace(/;$/, '');
+  const clean = stripSql(sql, engine, true).replace(/\s+/g, ' ').trim().replace(/;$/, '');
   if (!/^select\b/i.test(clean)) return null;
   if (/\b(join|union|intersect|except|group\s+by|having|distinct|over|with)\b/i.test(clean)) return null;
   const m = /\bfrom\s+((?:[\w$"`[\]]+\.)?[\w$"`[\]]+)(?:\s+(?:as\s+)?([A-Za-z_]\w*))?\s*(?:where\b|order\b|limit\b|offset\b|fetch\b|for\b|$)/i.exec(clean);
@@ -241,13 +241,15 @@ async function enableResultEditing(tab, r, grid, pane) {
   if (!pane.isConnected) return;
   // Relaciones: las columnas del resultado que son clave foránea muestran una flecha al registro destino
   const fkByCol = {};
-  for (const f of meta.fks || []) {
+  const allFks = await withInferredFks(tab.connId, target.schema, target.table, meta.columns.map((x) => x.name), meta.fks);
+  if (!pane.isConnected) return;
+  for (const f of allFks) {
     const col = String(f.column);
     if (!col.includes(',') && r.columns.includes(col) && tableCols.has(col)) fkByCol[col] = f;
   }
   if (Object.keys(fkByCol).length) {
     grid.fkCols = new Set(Object.keys(fkByCol).map((col) => r.columns.indexOf(col)));
-    grid.fkTitle = (ci) => { const f = fkByCol[grid.columns[ci]]; return f ? `Ver el registro en ${f.refName} (${f.refColumn} = valor)` : ''; };
+    grid.fkTitle = (ci) => { const f = fkByCol[grid.columns[ci]]; return f ? `Ver el registro en ${f.refName} (${f.refColumn} = valor)${f.inferred ? ' · relación deducida por el nombre' : ''}` : ''; };
     grid.opts.onFollow = (col, value) => { const f = fkByCol[col]; if (f) followFk({ connId: tab.connId, schema: target.schema }, f, value); };
     grid.computeWidths();
     grid.renderHead();

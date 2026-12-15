@@ -138,7 +138,7 @@
   }
 
   /** Quita comentarios y literales para poder analizar las palabras clave de una sentencia. */
-  function stripSql(text, dialect) {
+  function stripSql(text, dialect, keepIdents) {
     let out = '';
     const n = text.length;
     let i = 0;
@@ -147,7 +147,13 @@
       const c2 = text[i + 1];
       if (c === '-' && c2 === '-') { const j = text.indexOf('\n', i); i = j < 0 ? n : j; continue; }
       if (c === '/' && c2 === '*') { const j = text.indexOf('*/', i + 2); i = j < 0 ? n : j + 2; out += ' '; continue; }
-      if (c === "'" || c === '"' || c === '`') { i = skipQuoted(text, i, c, dialect); out += ' ? '; continue; }
+      if (c === "'" || c === '"' || c === '`') {
+        const j = skipQuoted(text, i, c, dialect);
+        // Con keepIdents se conservan los nombres entre comillas (`tabla`, "tabla") para poder leerlos
+        out += keepIdents && (c === '`' || (c === '"' && dialect !== 'mysql')) ? text.slice(i, j) : ' ? ';
+        i = j;
+        continue;
+      }
       if (c === '$' && dialect === 'postgres') {
         const m = /^\$([A-Za-z_][A-Za-z0-9_]*)?\$/.exec(text.slice(i, i + 64));
         if (m) { const j = text.indexOf(m[0], i + m[0].length); i = j < 0 ? n : j + m[0].length; out += ' ? '; continue; }

@@ -1025,29 +1025,32 @@ function openConsole(connId, initialSql = '', { title, restore = false, savedId 
   tab.renderTx = () => renderConsoleTx(tab);
   tab.logTx = (what) => logLine(tab, `<span class="ok">✓</span> ${what}`);
   tab.el = h(`<div class="tabpane console-pane">
-    <div class="pane-toolbar">
-      <button class="btn run" data-a="run" title="Ejecutar sentencia o selección (Ctrl+Enter)"><span class="i i-play"></span>Ejecutar</button>
-      <button class="btn ghost" data-a="runall" title="Ejecutar script completo (Ctrl+Shift+Enter)"><span class="i i-playall"></span>Script</button>
-      <button class="btn ghost" data-a="loop" title="Ejecutar en bucle con un máximo de repeticiones"><span class="i i-loop"></span>Bucle</button>
-      <button class="btn ghost stop" data-a="cancel" title="Cancelar la consulta en curso" disabled><span class="i i-stop"></span>Detener</button>
-      <span class="sep"></span>
-      <button class="ibtn" data-a="explain" title="Plan de ejecución (Ctrl+Shift+E)"><span class="i i-plan"></span></button>
-      <button class="ibtn" data-a="format" title="Formatear SQL (Ctrl+Alt+L)"><span class="i i-format"></span></button>
-      <button class="ibtn" data-a="save" title="Guardar consulta (Ctrl+S)"><span class="i i-star"></span></button>
-      <button class="ibtn ai-btn" data-a="ai" title="Asistente de IA (Ctrl+I)">✦</button>
-      <span class="sep"></span>
-      <select class="conn-select" title="Conexión de esta consola">${connOptions(connId)}</select>
-      <select class="schema-select hidden" title="Esquema de esta consola: las tablas que escribas sin esquema se buscan aquí"></select>
-      <span class="mode-chip"></span>
-      <span class="tx-ctl"></span>
-      <span class="sep"></span>
-      <label class="chk" title="Máximo de filas que se traen por resultado">Límite <input type="number" class="maxrows" value="${state.settings.maxRows}" min="1" step="100"></label>
+    <div class="pane-toolbar ctb">
+      <div class="ctb-run">
+        <button class="btn run" data-a="run" title="Ejecutar sentencia o selección (Ctrl+Enter)"><span class="i i-play"></span>Ejecutar</button>
+        <button class="btn ghost stop" data-a="cancel" title="Cancelar la consulta en curso" disabled><span class="i i-stop"></span>Detener</button>
+        <button class="btn ghost" data-a="runall" title="Ejecutar script completo (Ctrl+Shift+Enter)"><span class="i i-playall"></span>Script</button>
+        <button class="btn ghost" data-a="loop" title="Ejecutar en bucle con un máximo de repeticiones"><span class="i i-loop"></span>Bucle</button>
+      </div>
+      <div class="ctb-tools">
+        <button class="ibtn" data-a="explain" title="Plan de ejecución (Ctrl+Shift+E)"><span class="i i-plan"></span></button>
+        <button class="ibtn" data-a="format" title="Formatear SQL (Ctrl+Alt+L)"><span class="i i-format"></span></button>
+        <button class="ibtn" data-a="save" title="Guardar consulta (Ctrl+S)"><span class="i i-star"></span></button>
+      </div>
       <span class="flex"></span>
-      <span class="run-state"></span>
+      <span class="mode-chip"></span>
+      <div class="ctb-ctx" title="Dónde se ejecuta esta consola">
+        <span class="i i-schema"></span>
+        <select class="conn-select" title="Conexión de esta consola">${connOptions(connId)}</select>
+        <span class="ctx-sep hidden">/</span>
+        <select class="schema-select hidden" title="Base o esquema de esta consola: las tablas que escribas sin prefijo se buscan aquí"></select>
+      </div>
+      <span class="tx-ctl"></span>
+      <label class="ctb-limit" title="Máximo de filas que se traen por resultado"><span>Límite</span><input type="number" class="maxrows" value="${state.settings.maxRows}" min="1" step="100"></label>
     </div>
     <div class="editor-host"></div>
     <div class="hresizer"></div>
-    <div class="results"><div class="rtabs"></div><div class="rbody"></div></div>
+    <div class="results"><div class="rhead"><div class="rtabs"></div><span class="run-state"></span></div><div class="rbody"></div></div>
   </div>`);
   const host = $('.editor-host', tab.el);
   dragResize($('.hresizer', tab.el), {
@@ -1067,24 +1070,26 @@ function openConsole(connId, initialSql = '', { title, restore = false, savedId 
   $$('[data-a]', $('.pane-toolbar', tab.el)).forEach((b) => b.addEventListener('click', () => act[b.dataset.a]()));
   // Esquema por defecto de la consola
   const schemaSel = $('.schema-select', tab.el);
+  const ctxSep = $('.ctx-sep', tab.el);
   tab.loadSchemas = async () => {
     // Las capacidades reales se conocen al conectar: primero conectar, luego decidir si se muestra
     try { await ensureConnected(tab.connId); } catch { /* se reintenta al conectar */ }
-    if (!capsOf(tab.connId).setSchema) { schemaSel.classList.add('hidden'); return; }
+    if (!capsOf(tab.connId).setSchema) { schemaSel.classList.add('hidden'); ctxSep.classList.add('hidden'); return; }
     try {
       const nodes = await call('db:tree', tab.connId, null);
       const list = nodes.filter((n) => n.kind === 'schema').map((n) => n.schema);
       const def = (nodes.find((n) => n.kind === 'schema' && n.isDefault) || {}).schema || state.completion[tab.connId]?.defaultSchema || '';
       const word = ['mysql', 'clickhouse', 'mongo'].includes(dialectOf(tab.connId)) ? 'Base' : 'Esquema';
       if (tab.schema && !list.includes(tab.schema)) list.unshift(tab.schema);
-      schemaSel.innerHTML = `<option value="">${def ? `${word}: ${esc(def)}` : `${word}: (ninguna — escribe base.tabla)`}</option>` + list.filter((s) => s !== def).map((s) => `<option value="${esc(s)}">${word}: ${esc(s)}</option>`).join('');
+      schemaSel.innerHTML = `<option value="">${def ? esc(def) : `(sin ${word.toLowerCase()} — escribe base.tabla)`}</option>` + list.filter((s) => s !== def).map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      schemaSel.title = `${word} de esta consola: las tablas que escribas sin prefijo se buscan aquí`;
       schemaSel.value = tab.schema && tab.schema !== def ? tab.schema : '';
-      schemaSel.classList.remove('hidden');
-    } catch { schemaSel.classList.add('hidden'); }
+      schemaSel.classList.remove('hidden'); ctxSep.classList.remove('hidden');
+    } catch { schemaSel.classList.add('hidden'); ctxSep.classList.add('hidden'); }
   };
   schemaSel.addEventListener('change', () => {
     tab.schema = schemaSel.value || null;
-    logLine(tab, `<span class="ok">✓</span> Las tablas sin esquema se buscarán en <b>${esc(schemaSel.selectedOptions[0].textContent.split(': ').pop())}</b>`);
+    logLine(tab, `<span class="ok">✓</span> Las tablas sin esquema se buscarán en <b>${esc(schemaSel.selectedOptions[0].textContent)}</b>`);
     saveSession(); updateStatus();
   });
   $('.conn-select', tab.el).addEventListener('change', async (e) => {
@@ -1698,6 +1703,44 @@ function openTableTab(connId, schema, table, kind = 'table', { where, restore = 
   return tab;
 }
 
+/**
+ * Relaciones deducidas por el nombre, para bases sin FOREIGN KEY declaradas:
+ * customer_id / customerId / id_customer → tabla customer, customers, customeres o customeries por su columna id.
+ * Las declaradas mandan; solo se añaden columnas que no tengan ya una.
+ */
+async function withInferredFks(connId, schema, table, columns, declared) {
+  const fks = (declared || []).filter((f) => !String(f.column).includes(','));
+  if (!isSqlConn(connId)) return fks;
+  if (!state.completion[connId]) await loadCompletion(connId);
+  const comp = state.completion[connId];
+  if (!comp || !comp.tables) return fks;
+  const have = new Set(fks.map((f) => String(f.column)));
+  const lc = (x) => String(x || '').toLowerCase();
+  const byName = new Map();
+  for (const t of comp.tables) { const k = lc(t.name); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(t); }
+  const out = [...fks];
+  for (const col of columns) {
+    if (have.has(col) || lc(col) === 'id') continue;
+    const m = /^(.+?)_id$/i.exec(col) || /^([a-z][a-z0-9]*?)Id$/.exec(col) || /^id_(.+)$/i.exec(col);
+    if (!m) continue;
+    const base = lc(m[1]).replace(/^fk_/, '');
+    const cands = [base, base + 's', base + 'es', base.replace(/y$/, 'ies'), base.replace(/s$/, ''), base.replace(/_/g, '')];
+    let hit = null;
+    for (const name of cands) {
+      const list = byName.get(name);
+      if (!list) continue;
+      hit = list.find((t) => lc(t.schema) === lc(schema)) || list.find((t) => t.schema === comp.defaultSchema) || list[0];
+      if (hit) break;
+    }
+    if (!hit) continue;
+    if (lc(hit.name) === lc(table) && lc(hit.schema) === lc(schema)) continue;
+    const refColumn = (hit.columns || []).find((c) => lc(c) === 'id') || (hit.columns || []).find((c) => lc(c) === lc(col));
+    if (!refColumn) continue;
+    out.push({ column: col, refSchema: hit.schema, refName: hit.name, refColumn, inferred: true });
+  }
+  return out;
+}
+
 /** Clave foránea de una sola columna que sale de esta columna (para navegar). */
 function fkFor(tab, column) {
   return (tab.fks || []).find((f) => String(f.column) === column);
@@ -1737,7 +1780,7 @@ async function loadTable(tab, first = false) {
     });
     tab.total = d.total;
     tab.pk = d.pk;
-    tab.fks = (d.fks || []).filter((f) => !String(f.column).includes(','));
+    tab.fks = await withInferredFks(tab.connId, tab.schema, tab.table, d.columns, d.fks);
     tab.refs = [];
     if (isSqlConn(tab.connId) && tab.kind === 'table') call('db:refs', tab.connId, tab.schema, tab.table).then((r) => { tab.refs = r.filter((x) => !String(x.column).includes(',')); }).catch(() => {});
     const c = connById(tab.connId);
