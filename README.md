@@ -62,6 +62,9 @@ npm run dist:linux        # AppImage
 - **Exportar** a CSV, TSV, JSON, SQL INSERT o Markdown.
 - **Gráficas rápidas** desde cualquier resultado: barras, líneas, área, torta, dona y dispersión, con agrupación y orden. Se pueden guardar en PNG.
 
+### Novedades de la versión 1.3.1
+- **Ir al registro relacionado**: las columnas con clave foránea muestran una flecha **→** en cada celda. Al pulsarla se abre la tabla destino filtrada por ese registro. Funciona en las tablas y en los resultados de consultas a una sola tabla (también con Ctrl/⌘+clic en la celda).
+
 ### Novedades de la versión 1.3
 - **Editar más registros**: las tablas sin clave primaria también se editan (cada fila se identifica por todos sus valores; si hay filas idénticas, el cambio se rechaza sin guardar nada). Los resultados de una consulta a una sola tabla se editan igual que la tabla; si falta la clave primaria en el SELECT, un enlace la añade y vuelve a ejecutar. Cuando un resultado no se puede editar, el pie dice por qué.
 - **Esquema por consola**: el selector «Esquema» de la consola hace que `SELECT * FROM clientes` busque la tabla en ese esquema, sin escribirlo delante. También lo usan el autocompletado, ir a la tabla y el plan de ejecución. «Nueva consola» sobre un esquema del árbol ya la abre en ese esquema. PostgreSQL, MySQL/MariaDB, Oracle, ClickHouse y MongoDB (base de datos). SQL Server no permite cambiar el esquema por defecto de la sesión.

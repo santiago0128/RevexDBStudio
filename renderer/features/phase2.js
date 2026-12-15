@@ -228,7 +228,7 @@ async function enableResultEditing(tab, r, grid, pane) {
   if (!isSqlConn(tab.connId) || !/^\s*(\/\*[\s\S]*?\*\/\s*|--[^\n]*\n\s*)*select\b/i.test(r.sql)) return; // solo SELECT
   const c = connById(tab.connId);
   if (!capsOf(tab.connId).edit) return;
-  if (c && c.mode === 'readonly') { resultReadOnlyNote(pane, 'la conexión está protegida'); return; }
+  const readOnlyConn = !!(c && c.mode === 'readonly');
   const target = simpleSelectTarget(tab.connId, r.sql, tab.schema);
   if (!target) {
     resultReadOnlyNote(pane, 'para editar, la consulta debe leer de una sola tabla (sin JOIN, GROUP BY, UNION ni subconsultas)');
@@ -239,6 +239,21 @@ async function enableResultEditing(tab, r, grid, pane) {
   const tableCols = new Set(meta.columns.map((x) => x.name));
   const types = Object.fromEntries(meta.columns.map((x) => [x.name, x.type]));
   if (!pane.isConnected) return;
+  // Relaciones: las columnas del resultado que son clave foránea muestran una flecha al registro destino
+  const fkByCol = {};
+  for (const f of meta.fks || []) {
+    const col = String(f.column);
+    if (!col.includes(',') && r.columns.includes(col) && tableCols.has(col)) fkByCol[col] = f;
+  }
+  if (Object.keys(fkByCol).length) {
+    grid.fkCols = new Set(Object.keys(fkByCol).map((col) => r.columns.indexOf(col)));
+    grid.fkTitle = (ci) => { const f = fkByCol[grid.columns[ci]]; return f ? `Ver el registro en ${f.refName} (${f.refColumn} = valor)` : ''; };
+    grid.opts.onFollow = (col, value) => { const f = fkByCol[col]; if (f) followFk({ connId: tab.connId, schema: target.schema }, f, value); };
+    grid.computeWidths();
+    grid.renderHead();
+    grid.renderBody();
+  }
+  if (readOnlyConn) { resultReadOnlyNote(pane, 'la conexión está protegida'); return; }
   if (new Set(r.columns).size !== r.columns.length) { resultReadOnlyNote(pane, 'hay columnas con el mismo nombre'); return; }
   const foreign = r.columns.filter((x) => !tableCols.has(x));
   if (foreign.length) { resultReadOnlyNote(pane, `${foreign.slice(0, 3).join(', ')} no ${foreign.length === 1 ? 'es una columna' : 'son columnas'} de «${target.table}» (cálculos o alias)`); return; }

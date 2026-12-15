@@ -378,7 +378,16 @@ kbd { display: inline-block; padding: 1px 6px; border: 1px solid var(--line2); b
 .tb-update a { color: var(--accent); cursor: pointer; text-decoration: underline; }
 
 /* ---------- Grilla: claves foráneas ---------- */
-.grid td.fk { text-decoration: underline dotted; text-decoration-color: #d08a5b; text-underline-offset: 3px; }
+.grid td.fk { position: relative; padding-right: 22px; }
+.grid td .fkgo {
+  position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; line-height: 15px; text-align: center; border-radius: 4px;
+  font-size: 12px; font-style: normal; font-weight: 600; color: #d08a5b; cursor: pointer;
+  opacity: .55; transition: opacity .1s, background .1s;
+}
+.grid tr:hover td .fkgo, .grid td.sel .fkgo { opacity: 1; }
+.grid td .fkgo:hover { background: rgba(208, 138, 91, .22); color: #f0a878; }
+.grid td.num.fk { padding-right: 24px; }
 .grid thead th .fkico { width: 12px; height: 12px; -webkit-mask-size: 12px; mask-size: 12px; vertical-align: -2px; margin-right: 4px; color: #d08a5b; }
 .muted { color: var(--fg3); }
 .err { color: var(--err); }
@@ -670,3 +679,4 @@ body.mac .lockscreen input, body.mac .lockscreen button { -webkit-app-region: no
 .loop-form .inline { display: flex; align-items: center; gap: 6px; }
 .loop-form .inline input { width: 120px; }
 .loop-preview { max-height: 120px; overflow: auto; }
+.fkgo-hint { color: #d08a5b; font-weight: 600; }

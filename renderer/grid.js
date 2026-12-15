@@ -134,7 +134,8 @@
           const len = v === null ? 4 : String(v).length;
           w = Math.max(w, Math.min(len, 60) * 7.3 + 20);
         }
-        return Math.max(64, Math.min(Math.round(w), 420));
+        if (this.fkCols && this.fkCols.has(c)) w += 20; // espacio para la flecha de la relación
+        return Math.max(64, Math.min(Math.round(w), 440));
       });
     }
 
@@ -180,7 +181,10 @@
           if (this.sel.vi === vi && this.sel.c === c) k += ' sel';
           if (rb && vi >= rb.r0 && vi <= rb.r1 && c >= rb.c0 && c <= rb.c1) k += ' rng';
           if (this.hits && this.hits.has(vi * 100000 + c)) k += this.hitCur === vi * 100000 + c ? ' hitcur' : ' hit';
-          h += `<td data-c="${c}"${k ? ` class="${k.trim()}"` : ''}>${display(v)}</td>`;
+          // Relación: flecha para abrir el registro en la tabla destino
+          const go = this.fkCols && this.fkCols.has(c) && v !== null && v !== UNSET && this.opts.onFollow
+            ? `<span class="fkgo" title="${esc(this.fkTitle ? this.fkTitle(c) : 'Ver el registro relacionado')}">→</span>` : '';
+          h += `<td data-c="${c}"${k ? ` class="${k.trim()}"` : ''}>${display(v)}${go}</td>`;
         }
         parts.push(h + '</tr>');
       }
@@ -277,7 +281,9 @@
         return;
       }
       const c = Number(td.dataset.c);
-      if ((e.ctrlKey || e.metaKey) && e.button === 0 && this.fkCols && this.fkCols.has(c) && this.opts.onFollow) {
+      // Clic en la flecha (o Ctrl/⌘+clic en la celda): abrir el registro relacionado
+      const onArrow = e.button === 0 && e.target.closest && e.target.closest('.fkgo');
+      if ((onArrow || ((e.ctrlKey || e.metaKey) && e.button === 0)) && this.fkCols && this.fkCols.has(c) && this.opts.onFollow) {
         e.preventDefault();
         this.opts.onFollow(this.columns[c], this.rows[this.view[vi]][c]);
         return;

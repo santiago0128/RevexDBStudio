@@ -1714,6 +1714,7 @@ async function loadTable(tab, first = false) {
     const editable = !!(caps.edit && !readOnlyConn && tab.kind === 'table' && rk);
     tab.exactKey = !!(rk && rk.exact);
     const fkCols = new Set(tab.fks.map((f) => d.columns.indexOf(String(f.column))).filter((i) => i >= 0));
+    tab.grid.fkTitle = (c) => { const f = fkFor(tab, d.columns[c]); return f ? `Ver el registro en ${f.refName} (${f.refColumn} = valor)` : 'Ver el registro relacionado'; };
     tab.grid.setData({
       columns: d.columns, rows: d.rows, editable, rowOffset: tab.page * tab.pageSize, sort: tab.sort, pk: rk ? rk.key : d.pk, colsMeta: d.colsMeta, fkCols,
       emptyText: tab.where ? 'Ningún registro coincide con el filtro' : 'La tabla está vacía',
@@ -1729,7 +1730,7 @@ async function loadTable(tab, first = false) {
     else if (readOnlyConn) info = '<span class="warn">Solo lectura — la conexión está protegida</span>';
     else if (!caps.edit) info = `<span class="warn">Solo lectura — ${esc(ENGINES[dialectOf(tab.connId)].label)} no admite edición por fila</span>`;
     else info = `<span class="warn">Solo lectura${tab.kind === 'view' ? ' (vista)' : ' — no hay columnas con las que identificar cada fila'}</span>`;
-    if (fkCols.size) info += ` · <span class="muted"><span class="i i-link" style="width:12px;height:12px;vertical-align:-2px"></span> Ctrl+clic en una clave foránea para abrir la fila relacionada</span>`;
+    if (fkCols.size) info += ` · <span class="muted"><span class="fkgo-hint">→</span> abre el registro relacionado</span>`;
     $t('.info').innerHTML = info;
     $t('.sqlinfo').textContent = d.sql;
     $t('.sqlinfo').title = d.sql;
