@@ -62,6 +62,11 @@ npm run dist:linux        # AppImage
 - **Exportar** a CSV, TSV, JSON, SQL INSERT o Markdown.
 - **Gráficas rápidas** desde cualquier resultado: barras, líneas, área, torta, dona y dispersión, con agrupación y orden. Se pueden guardar en PNG.
 
+### Novedades de la versión 1.4
+- **Diseño nuevo con identidad propia**: paleta «tinta» con acento iris, tipografías Instrument Sans y JetBrains Mono incluidas en la app (se ven igual en Windows y Mac), pestañas y botones rediseñados y una pantalla de inicio con tus conexiones.
+- **Asistente de IA en panel lateral** (botón «Asistente» o Ctrl/⌘+I): conversación por consola, modos Escribir SQL / Explicar / Optimizar, sugerencias a partir de tus tablas, SQL con colores y botones para insertarlo, ejecutarlo o copiarlo. Recuerda el contexto para preguntas de seguimiento.
+- **Ir al registro relacionado** con la flecha **→** de las columnas con clave foránea.
+
 ### Novedades de la versión 1.3.1
 - **Ir al registro relacionado**: las columnas con clave foránea muestran una flecha **→** en cada celda. Al pulsarla se abre la tabla destino filtrada por ese registro. Funciona en las tablas y en los resultados de consultas a una sola tabla (también con Ctrl/⌘+clic en la celda).
 

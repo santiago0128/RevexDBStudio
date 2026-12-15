@@ -10,7 +10,7 @@
 <body>
   <div id="app">
     <header id="toolbar">
-      <div class="brand"><span class="logo"></span>RevexDBStudio</div>
+      <div class="brand"><span class="logo"></span><span class="wordmark"><b>Revex</b>DBStudio</span></div>
       <button class="tbtn" id="btn-new-conn" title="Nueva conexión (Ctrl+Shift+N)"><span class="i i-plus"></span>Conexión</button>
       <button class="tbtn" id="btn-new-console" title="Nueva consola (Ctrl+T)"><span class="i i-console"></span>Consola</button>
       <span class="tsep"></span>
@@ -20,6 +20,7 @@
       <button class="tbtn" id="btn-search" title="Buscar en todas las conexiones (Ctrl+P)"><span class="i i-search"></span>Buscar</button>
       <span class="flex"></span>
       <span id="tb-update" class="tb-update hidden"></span>
+      <button class="ai-launch" id="btn-ai" title="Asistente de IA (Ctrl+I)"><span class="ai-spark"></span>Asistente</button>
       <span id="tb-conn" class="tb-conn"></span>
       <button class="ibtn" id="btn-settings" title="Ajustes (Ctrl+,)"><span class="i i-gear"></span></button>
     </header>
@@ -43,26 +44,33 @@
         <div id="tabcontent">
           <div id="welcome">
             <div class="welcome-inner">
-              <div class="welcome-logo"></div>
-              <h1>RevexDBStudio</h1>
-              <p>PostgreSQL · MySQL / MariaDB · SQL Server · Oracle · SQLite · ClickHouse · MongoDB · Redis</p>
+              <div class="wl-mark"><span class="welcome-logo"></span><h1><b>Revex</b>DBStudio</h1></div>
+              <p class="wl-lead">Consulta, edita y compara tus bases de datos desde un solo lugar.</p>
+              <div class="wl-actions">
+                <button class="btn primary big" id="welcome-new"><span class="i i-plus"></span>Nueva conexión</button>
+                <button class="btn big" id="welcome-console"><span class="i i-console"></span>Abrir consola</button>
+              </div>
+              <div class="wl-recent hidden">
+                <h2>Conexiones</h2>
+                <div class="wl-conns"></div>
+              </div>
+              <div class="wl-engines" title="Motores compatibles"></div>
               <div class="shortcuts">
                 <div><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>N</kbd><span>Nueva conexión</span></div>
                 <div><kbd>Ctrl</kbd><kbd>T</kbd><span>Nueva consola</span></div>
-                <div><kbd>Ctrl</kbd><kbd>Enter</kbd><span>Ejecutar sentencia o selección</span></div>
-                <div><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Enter</kbd><span>Ejecutar script completo</span></div>
+                <div><kbd>Ctrl</kbd><kbd>Enter</kbd><span>Ejecutar sentencia</span></div>
+                <div><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Enter</kbd><span>Ejecutar script</span></div>
+                <div><kbd>Ctrl</kbd><kbd>I</kbd><span>Asistente de IA</span></div>
+                <div><kbd>Ctrl</kbd><kbd>P</kbd><span>Buscar tablas y columnas</span></div>
                 <div><kbd>Ctrl</kbd><kbd>E</kbd><span>Historial</span></div>
-                <div><kbd>Ctrl</kbd><kbd>P</kbd><span>Buscar tablas y columnas en todas las conexiones</span></div>
-                <div><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>E</kbd><span>Plan de ejecución</span></div>
                 <div><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd><span>Formatear SQL</span></div>
-                <div><kbd>Doble clic</kbd><span>Abrir datos de una tabla</span></div>
               </div>
-              <button class="btn primary" id="welcome-new">Crear una conexión</button>
             </div>
           </div>
         </div>
       </section>
 
+      <aside id="ai-panel" class="hidden" aria-label="Asistente de IA"></aside>
       <div id="history-resizer" class="vresizer hidden"></div>
       <aside id="history" class="hidden">
         <div class="panel-head">
@@ -108,5 +116,6 @@
   <script src="features/phase2.js"></script>
   <script src="features/phase3.js"></script>
   <script src="features/loop.js"></script>
+  <script src="features/assistant.js"></script>
 </body>
 </html>

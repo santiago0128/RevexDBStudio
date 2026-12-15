@@ -450,7 +450,28 @@ const ICON_FOR = {
   fk: '<span class="i i-link ico-fk"></span>',
 };
 
+/** Pantalla de inicio: conexiones guardadas (las conectadas primero) y motores compatibles. */
+function renderWelcome() {
+  const box = $('.wl-conns');
+  if (!box) return;
+  const list = [...state.connections].sort((a, b) => (state.connected.has(b.id) - state.connected.has(a.id))).slice(0, 6);
+  $('.wl-recent').classList.toggle('hidden', !list.length);
+  $('#welcome-console').classList.toggle('hidden', !list.length);
+  box.innerHTML = '';
+  for (const c of list) {
+    const where = c.engine === 'sqlite' ? (c.file || '').split(/[\\/]/).pop() : [c.host || 'localhost', c.database].filter(Boolean).join(' / ');
+    const el = h(`<button class="wl-conn">${badge(c.engine, state.connected.has(c.id))}<span class="wl-name">${esc(c.name)}</span><span class="wl-where">${esc(where)}</span></button>`);
+    el.addEventListener('click', async () => {
+      try { await ensureConnected(c.id); openConsole(c.id); } catch (e) { toast(e.message, 'er'); }
+    });
+    box.appendChild(el);
+  }
+  const eng = $('.wl-engines');
+  if (eng && !eng.children.length) eng.innerHTML = Object.keys(ENGINES).map((k) => `<span class="wl-engine">${badge(k)}${esc(ENGINES[k].label)}</span>`).join('');
+}
+
 function renderTree() {
+  renderWelcome();
   const root = $('#tree');
   root.innerHTML = '';
   if (!state.connections.length) {
@@ -777,6 +798,7 @@ function addTab(tab) {
 
 function activateTab(id) {
   state.active = id;
+  if (window.syncAiPanel) setTimeout(() => window.syncAiPanel(), 0);
   for (const t of state.tabs) t.el.classList.toggle('hidden', t.id !== id);
   $('#welcome').classList.toggle('hidden', state.tabs.length > 0);
   const t = activeTab();
@@ -808,7 +830,7 @@ async function closeTab(id, force = false) {
   if (state.active === id) {
     const next = state.tabs[idx] || state.tabs[idx - 1];
     if (next) activateTab(next.id);
-    else { state.active = null; $('#welcome').classList.remove('hidden'); renderTabbar(); updateStatus(); }
+    else { state.active = null; $('#welcome').classList.remove('hidden'); renderTabbar(); updateStatus(); if (window.syncAiPanel) window.syncAiPanel(null); }
   } else renderTabbar();
   saveSession();
 }
@@ -827,36 +849,49 @@ function whenMonaco() {
     window.require(['vs/editor/editor.main'], () => {
       monaco.editor.defineTheme('dbstudio', {
         base: 'vs-dark', inherit: true,
+        // Paleta Revex: palabras clave en lavanda, cadenas en ámbar, números en menta
         rules: [
-          { token: 'keyword', foreground: 'cf8e6d' },
-          { token: 'operator.sql', foreground: 'cf8e6d' },
-          { token: 'string', foreground: '6aab73' },
-          { token: 'number', foreground: '2aacb8' },
-          { token: 'comment', foreground: '7a7e85', fontStyle: 'italic' },
-          { token: 'predefined', foreground: '56a8f5' },
-          { token: 'identifier.quote', foreground: 'c77dbb' },
+          { token: 'keyword', foreground: 'b9a4ff' },
+          { token: 'operator.sql', foreground: 'b9a4ff' },
+          { token: 'string', foreground: 'f2c57c' },
+          { token: 'number', foreground: '5ed6b4' },
+          { token: 'comment', foreground: '6e6780', fontStyle: 'italic' },
+          { token: 'predefined', foreground: '7fb4ff' },
+          { token: 'identifier.quote', foreground: 'ff9ac1' },
+          { token: 'delimiter', foreground: 'a9a2b8' },
         ],
         colors: {
-          'editor.background': '#1e1f22',
-          'editor.lineHighlightBackground': '#26282e',
-          'editorLineNumber.foreground': '#4b5059',
-          'editorLineNumber.activeForeground': '#a1a3ab',
-          'editorGutter.background': '#1e1f22',
-          'editor.selectionBackground': '#214283',
-          'editorSuggestWidget.background': '#2b2d30',
-          'editorSuggestWidget.border': '#43454a',
-          'editorSuggestWidget.selectedBackground': '#2e436e',
+          'editor.background': '#131119',
+          'editor.foreground': '#ebe7f2',
+          'editor.lineHighlightBackground': '#1c1926',
+          'editor.lineHighlightBorder': '#1c1926',
+          'editorLineNumber.foreground': '#4a4459',
+          'editorLineNumber.activeForeground': '#a9a2b8',
+          'editorGutter.background': '#131119',
+          'editorCursor.foreground': '#8c7bff',
+          'editor.selectionBackground': '#3a317066',
+          'editor.inactiveSelectionBackground': '#2a244a66',
+          'editorIndentGuide.background1': '#221e2c',
+          'editorWidget.background': '#1e1a29',
+          'editorSuggestWidget.background': '#1e1a29',
+          'editorSuggestWidget.border': '#3a3448',
+          'editorSuggestWidget.selectedBackground': '#2f2858',
+          'editorSuggestWidget.highlightForeground': '#b9a4ff',
+          'scrollbarSlider.background': '#3a344866',
         },
       });
       monaco.editor.defineTheme('dbstudio-light', {
         base: 'vs', inherit: true,
         rules: [
-          { token: 'keyword', foreground: '0033b3' },
-          { token: 'string', foreground: '067d17' },
-          { token: 'number', foreground: '1750eb' },
-          { token: 'comment', foreground: '8c8c8c', fontStyle: 'italic' },
+          { token: 'keyword', foreground: '6b3fd4' },
+          { token: 'operator.sql', foreground: '6b3fd4' },
+          { token: 'string', foreground: 'a2650a' },
+          { token: 'number', foreground: '0f8f73' },
+          { token: 'comment', foreground: '8b8599', fontStyle: 'italic' },
+          { token: 'predefined', foreground: '2563c9' },
+          { token: 'identifier.quote', foreground: 'c2185b' },
         ],
-        colors: { 'editor.background': '#ffffff', 'editor.lineHighlightBackground': '#f5f8fe' },
+        colors: { 'editor.background': '#fdfcff', 'editor.lineHighlightBackground': '#f3f0fa', 'editorCursor.foreground': '#6b5ce7', 'editorGutter.background': '#fdfcff' },
       });
       if (monaco.languages.typescript) {
         monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: true });
@@ -993,7 +1028,7 @@ function openConsole(connId, initialSql = '', { title, restore = false, savedId 
     <div class="pane-toolbar">
       <button class="btn run" data-a="run" title="Ejecutar sentencia o selección (Ctrl+Enter)"><span class="i i-play"></span>Ejecutar</button>
       <button class="btn ghost" data-a="runall" title="Ejecutar script completo (Ctrl+Shift+Enter)"><span class="i i-playall"></span>Script</button>
-      <button class="btn ghost" data-a="loop" title="Ejecutar en bucle con un máximo de repeticiones">↻ Bucle</button>
+      <button class="btn ghost" data-a="loop" title="Ejecutar en bucle con un máximo de repeticiones"><span class="i i-loop"></span>Bucle</button>
       <button class="btn ghost stop" data-a="cancel" title="Cancelar la consulta en curso" disabled><span class="i i-stop"></span>Detener</button>
       <span class="sep"></span>
       <button class="ibtn" data-a="explain" title="Plan de ejecución (Ctrl+Shift+E)"><span class="i i-plan"></span></button>
@@ -1027,7 +1062,7 @@ function openConsole(connId, initialSql = '', { title, restore = false, savedId 
     explain: () => explainConsole(tab),
     format: () => formatConsole(tab),
     save: () => saveConsoleQuery(tab),
-    ai: () => openAiPanel(tab),
+    ai: () => toggleAiPanel(tab),
   };
   $$('[data-a]', $('.pane-toolbar', tab.el)).forEach((b) => b.addEventListener('click', () => act[b.dataset.a]()));
   // Esquema por defecto de la consola
@@ -1081,7 +1116,7 @@ function openConsole(connId, initialSql = '', { title, restore = false, savedId 
     tab.editor = monaco.editor.create(host, {
       value: initialSql, language: capsOf(connId).language || 'sql', theme: monacoTheme(), automaticLayout: true,
       minimap: { enabled: false }, fontSize: state.settings.editorFont, lineHeight: Math.round(state.settings.editorFont * 1.55),
-      fontFamily: '"JetBrains Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace',
+      fontFamily: '"JetBrains Mono Variable", "JetBrains Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace',
       scrollBeyondLastLine: false, renderLineHighlight: 'all', tabSize: 2, wordBasedSuggestions: 'off',
       quickSuggestions: { other: true, comments: false, strings: false }, suggestOnTriggerCharacters: true,
       padding: { top: 8 }, fixedOverflowWidgets: true, smoothScrolling: true, tabCompletion: 'on', snippetSuggestions: 'top',
@@ -1911,6 +1946,8 @@ function newConsoleForSelection() {
 
 $('#btn-new-conn').addEventListener('click', () => openConnDialog());
 $('#welcome-new').addEventListener('click', () => openConnDialog());
+$('#welcome-console').addEventListener('click', () => openConsole(state.lastConnId && connById(state.lastConnId) ? state.lastConnId : state.connections[0]?.id));
+$('#btn-ai').addEventListener('click', () => runCommand('ai'));
 $('#btn-new-console').addEventListener('click', newConsoleForSelection);
 
 function currentSchemaContext() {
@@ -1992,7 +2029,7 @@ function runCommand(cmd) {
     case 'users': if (ctx.connId) openUsersTab(ctx.connId); break;
     case 'backup': if (ctx.connId) ensureConnected(ctx.connId).then(() => openBackupDialog(ctx.connId, ctx.schema || state.completion[ctx.connId]?.defaultSchema)); break;
     case 'restore': if (ctx.connId) ensureConnected(ctx.connId).then(() => openRestoreDialog(ctx.connId, ctx.schema || state.completion[ctx.connId]?.defaultSchema)); break;
-    case 'ai': if (tab?.type === 'console') openAiPanel(tab); else { const c2 = openConsole(ctx.connId); if (c2) setTimeout(() => openAiPanel(c2), 400); } break;
+    case 'ai': toggleAiPanel(tab); break;
     case 'project': if (state.settings.projectDir) showSidePanel('project', true); else openProjectFolder(); break;
     case 'audit': openAuditTab(); break;
     case 'conns-export': exportConnections(); break;
