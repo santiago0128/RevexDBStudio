@@ -43,6 +43,13 @@ function buildPrompt({ mode, prompt, sql, plan, engine, schema }) {
 async function ask(settings, args) {
   const provider = settings.provider || 'anthropic';
   const key = settings.apiKey;
+  if (provider === 'claude-cli' || provider === 'codex-cli') {
+    const { system, user } = buildPrompt(args);
+    const cli = require('./aicli');
+    const text = provider === 'claude-cli' ? await cli.askClaude(settings, system, user) : await cli.askCodex(settings, system, user);
+    const m = /```(?:sql|javascript|js|redis)?\s*\n([\s\S]*?)```/i.exec(text || '');
+    return { text: text || '(sin respuesta)', sql: m ? m[1].trim() : null };
+  }
   if (!key && provider !== 'compatible') throw new Error('Configura la clave de API del asistente en Ajustes → Asistente de IA.');
   const { system, user } = buildPrompt(args);
   const ctrl = new AbortController();

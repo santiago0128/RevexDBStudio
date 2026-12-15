@@ -176,7 +176,7 @@ function renderMessage(m) {
   }
   if (m.role === 'error') {
     const el = h(`<div class="aip-msg ai error"><b>No se pudo responder.</b><div>${esc(m.text)}</div></div>`);
-    if (/clave|api key|key|401|403/i.test(m.text)) {
+    if (/clave|api key|key|401|403|sesión|Terminal|No se encontró/i.test(m.text)) {
       const b = h('<button class="btn">Configurar el asistente</button>');
       b.addEventListener('click', () => openSettings());
       el.appendChild(b);

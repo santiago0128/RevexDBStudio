@@ -1008,13 +1008,13 @@ async function openAiPanel(tab) {
     <textarea class="ai-prompt" spellcheck="true" placeholder="Ej.: clientes que compraron más de 3 veces este mes, con el total gastado"></textarea>
     <div class="ai-ctx hint"></div>
     <div class="ai-out hidden"></div>
-    ${!hasKey && ai.provider !== 'compatible' ? '<div class="warnline">⚠ Falta configurar la clave de API en Ajustes → Asistente de IA.</div>' : ''}
+    ${!hasKey && ai.provider !== 'compatible' && !AI_CLI[ai.provider] ? '<div class="warnline">⚠ Falta configurar la clave de API en Ajustes → Asistente de IA.</div>' : ''}
   </div>`);
   const mode = () => $('[name="mode"]:checked', body).value;
   const setCtx = () => {
     const comp = state.completion[tab.connId];
     $('.ai-ctx', body).textContent = mode() === 'sql'
-      ? `Se enviará el esquema (${comp ? comp.tables.length : 0} tablas con sus columnas) y tu petición a ${ai.provider === 'compatible' ? (ai.baseUrl || 'la API configurada') : 'Anthropic (Claude)'}. No se envían datos de las tablas.`
+      ? `Se enviará el esquema (${comp ? comp.tables.length : 0} tablas con sus columnas) y tu petición a ${ai.provider === 'compatible' ? (ai.baseUrl || 'la API configurada') : ai.provider === 'codex-cli' ? 'OpenAI (Codex, con tu cuenta)' : ai.provider === 'claude-cli' ? 'Anthropic (Claude Code, con tu plan)' : 'Anthropic (Claude)'}. No se envían datos de las tablas.`
       : `Se enviará la consulta bajo el cursor${mode() === 'optimize' ? ', su plan de ejecución' : ''} y el esquema. No se envían datos de las tablas.`;
     $('.ai-prompt', body).placeholder = mode() === 'sql' ? 'Ej.: clientes que compraron más de 3 veces este mes, con el total gastado' : 'Indicaciones adicionales (opcional)';
   };
@@ -1054,22 +1054,78 @@ async function openAiPanel(tab) {
   setTimeout(() => $('.ai-prompt', body).focus(), 0);
 }
 
+const AI_CLI = { 'claude-cli': 'Claude Code', 'codex-cli': 'Codex' };
+const AI_MODEL_PH = { anthropic: 'claude-sonnet-5-5', compatible: 'gpt-4o-mini', 'claude-cli': 'vacío = el de tu plan (o sonnet, opus…)', 'codex-cli': 'vacío = el de tu cuenta' };
+
 function aiSettingsHtml() {
-  const ai = state.settings.ai || {};
   return `<div class="sgroup"><div class="stitle">Asistente de IA</div>
     <div class="form">
-      <div class="field"><label>Proveedor</label><select name="aiProvider"><option value="anthropic">Anthropic (Claude)</option><option value="compatible">Compatible con OpenAI (OpenAI, Azure, Ollama…)</option></select></div>
-      <div class="field"><label>Modelo</label><input type="text" name="aiModel" placeholder="${ai.provider === 'compatible' ? 'gpt-4o-mini' : 'claude-sonnet-5-5'}" spellcheck="false"></div>
-      <div class="field full aiurl"><label>URL base de la API (solo «compatible»)</label><input type="text" name="aiBaseUrl" placeholder="https://api.openai.com/v1   ·   http://localhost:11434/v1 (Ollama)" spellcheck="false"></div>
-      <div class="field full"><label>Clave de API <span class="ai-key-state muted"></span></label><input type="password" name="aiKey" placeholder="Pega aquí tu clave (se guarda cifrada en este equipo)" autocomplete="off"></div>
+      <div class="field full"><label>Proveedor</label><select name="aiProvider">
+        <optgroup label="Con tu suscripción (sin clave de API)">
+          <option value="claude-cli">Claude Code · plan Pro, Max, Team o Enterprise</option>
+          <option value="codex-cli">Codex · ChatGPT Plus, Business o Enterprise</option>
+        </optgroup>
+        <optgroup label="Con clave de API">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="compatible">Compatible con OpenAI (OpenAI, Azure, Ollama…)</option>
+        </optgroup></select></div>
+      <div class="field"><label>Modelo (opcional)</label><input type="text" name="aiModel" spellcheck="false"></div>
+      <div class="field ai-cli-only"><label>Ruta del programa (opcional)</label><input type="text" name="aiCliPath" placeholder="Se busca solo" spellcheck="false"></div>
+      <div class="field full aiurl ai-api-only"><label>URL base de la API (solo «compatible»)</label><input type="text" name="aiBaseUrl" placeholder="https://api.openai.com/v1   ·   http://localhost:11434/v1 (Ollama)" spellcheck="false"></div>
+      <div class="field full ai-api-only"><label>Clave de API <span class="ai-key-state muted"></span></label><input type="password" name="aiKey" placeholder="Pega aquí tu clave (se guarda cifrada en este equipo)" autocomplete="off"></div>
+      <div class="field full ai-cli-only"><div class="ai-cli-box">
+        <div class="ai-cli-help"></div>
+        <div class="ai-cli-row"><button type="button" class="btn ai-cli-check">Comprobar conexión</button><span class="ai-cli-state muted"></span></div>
+      </div></div>
     </div><div class="hint">El asistente recibe la estructura del esquema (nombres de tablas y columnas) y tus consultas, nunca los datos de las tablas. Atajo: Ctrl+I en la consola.</div></div>`;
+}
+
+function aiCliHelp(p) {
+  if (p === 'claude-cli') {
+    return `Usa tu plan de Claude a través de <b>Claude Code</b>, la herramienta oficial de terminal. RevexDBStudio no ve ni guarda tus credenciales.
+      <ol><li>Instálalo (una vez) en la Terminal: <code>curl -fsSL https://claude.ai/install.sh | bash</code></li>
+      <li>Ejecuta <code>claude</code> y elige iniciar sesión con tu cuenta de Claude.</li>
+      <li>Pulsa «Comprobar conexión».</li></ol>
+      <span class="muted">Las preguntas cuentan dentro de los límites de uso de tu plan.</span>`;
+  }
+  return `Usa tu cuenta de ChatGPT a través de <b>Codex</b>, la herramienta oficial de terminal de OpenAI. RevexDBStudio no ve ni guarda tus credenciales.
+    <ol><li>Instálalo (una vez) en la Terminal: <code>npm i -g @openai/codex</code> (necesita Node.js)</li>
+    <li>Ejecuta <code>codex login</code> y entra con tu cuenta de ChatGPT.</li>
+    <li>Pulsa «Comprobar conexión».</li></ol>
+    <span class="muted">Las preguntas cuentan dentro de los límites de uso de tu plan.</span>`;
 }
 
 async function fillAiSettings(body) {
   const ai = state.settings.ai || {};
-  body.querySelector('[name="aiProvider"]').value = ai.provider || 'anthropic';
+  const sel = body.querySelector('[name="aiProvider"]');
+  sel.value = ai.provider || 'anthropic';
   body.querySelector('[name="aiModel"]').value = ai.model || '';
   body.querySelector('[name="aiBaseUrl"]').value = ai.baseUrl || '';
+  body.querySelector('[name="aiCliPath"]').value = ai.cliPath || '';
+  const sync = () => {
+    const p = sel.value;
+    const cli = !!AI_CLI[p];
+    body.querySelectorAll('.ai-cli-only').forEach((x) => x.classList.toggle('hidden', !cli));
+    body.querySelectorAll('.ai-api-only').forEach((x) => x.classList.toggle('hidden', cli));
+    body.querySelector('.aiurl').classList.toggle('hidden', p !== 'compatible');
+    body.querySelector('[name="aiModel"]').placeholder = AI_MODEL_PH[p] || '';
+    if (cli) { body.querySelector('.ai-cli-help').innerHTML = aiCliHelp(p); body.querySelector('.ai-cli-state').textContent = ''; body.querySelector('.ai-cli-state').className = 'ai-cli-state muted'; }
+  };
+  sel.addEventListener('change', sync);
+  sync();
+  body.querySelector('.ai-cli-check').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const st = body.querySelector('.ai-cli-state');
+    btn.disabled = true;
+    st.className = 'ai-cli-state muted';
+    st.innerHTML = '<span class="spinner" style="display:inline-block;vertical-align:-2px"></span> Comprobando… (puede tardar unos segundos)';
+    try {
+      const r = await call('ai:checkCli', sel.value, body.querySelector('[name="aiCliPath"]').value.trim());
+      st.className = `ai-cli-state ${r.ok ? 'ok' : 'er'}`;
+      st.textContent = `${r.ok ? '✓ ' : '✗ '}${r.message}`;
+    } catch (err) { st.className = 'ai-cli-state er'; st.textContent = `✗ ${err.message}`; }
+    btn.disabled = false;
+  });
   const has = await call('ai:hasKey').catch(() => false);
   body.querySelector('.ai-key-state').textContent = has ? '(guardada; escribe otra para cambiarla)' : '(sin configurar)';
 }
@@ -1079,6 +1135,7 @@ async function saveAiSettings(body) {
     provider: body.querySelector('[name="aiProvider"]').value,
     model: body.querySelector('[name="aiModel"]').value.trim(),
     baseUrl: body.querySelector('[name="aiBaseUrl"]').value.trim(),
+    cliPath: body.querySelector('[name="aiCliPath"]').value.trim(),
   };
   const key = body.querySelector('[name="aiKey"]').value.trim();
   if (key) await call('ai:setKey', key);

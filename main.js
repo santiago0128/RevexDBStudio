@@ -376,6 +376,7 @@ handle('lock:check', (pin) => store.checkPin(pin));
 /* ---------- Asistente de IA ---------- */
 handle('ai:setKey', (key) => { store.setSecret('aiKey', key || ''); return true; });
 handle('ai:hasKey', () => !!store.getSecret('aiKey'));
+handle('ai:checkCli', (provider, cliPath) => require('./src/aicli').check(provider, cliPath || ''));
 handle('ai:ask', (args) => {
   const s = (store.getState().settings || {}).ai || {};
   return ai.ask({ ...s, apiKey: store.getSecret('aiKey') }, args);
