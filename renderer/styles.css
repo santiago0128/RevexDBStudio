@@ -960,3 +960,17 @@ kbd { background: var(--bg3); border-color: var(--line2); border-radius: 5px; co
 .ai-cli-state.ok { color: var(--ok); }
 .ai-cli-state.er { color: var(--err); }
 .aip-msg.error div { white-space: pre-wrap; }
+/* ===== Logo Revex (1.5.1) ===== */
+.rvx-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+:root { --logo-1: #b9a4ff; --logo-2: #5b3fd9; }
+:root[data-theme="light"] { --logo-1: #7c3aed; --logo-2: #0d1838; }
+.rvx-s1 { stop-color: var(--logo-1); }
+.rvx-s2 { stop-color: var(--logo-2); }
+.brand { gap: 8px; }
+.rvx-logo-tb { height: 13px; width: auto; aspect-ratio: 516 / 72; flex: none; display: block; }
+.brand .wordmark { font-size: 13px; font-weight: 500; color: var(--fg2); letter-spacing: .01em; }
+.wl-mark h1 { display: flex; align-items: baseline; gap: 14px; margin: 0; }
+.rvx-logo-wl { height: 34px; width: auto; aspect-ratio: 516 / 72; display: block; align-self: center; }
+.wl-mark h1 span { font-size: 26px; font-weight: 500; color: var(--fg2); letter-spacing: -.01em; }
+.rvx-mark-lock { width: 72px; height: auto; aspect-ratio: 141 / 72; }
+.wl-mark { margin-bottom: 10px; }

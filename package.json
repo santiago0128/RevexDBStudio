@@ -1,7 +1,7 @@
 {
   "name": "revexdbstudio",
   "productName": "RevexDBStudio",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "RevexDBStudio: gestor de bases de datos de escritorio (PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, SQLite, ClickHouse, MongoDB, Redis)",
   "main": "main.js",
   "license": "MIT",

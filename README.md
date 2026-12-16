@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="build/logo-dark.svg">
+    <img src="build/logo.svg" alt="Revex" width="360">
+  </picture>
+</p>
+
 # RevexDBStudio
 
 Gestor de bases de datos de escritorio al estilo de DataGrip, hecho con Electron.

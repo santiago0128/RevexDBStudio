@@ -8,9 +8,17 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <svg class="rvx-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="rvx-g-mark" x1="23.5" y1="-4.5" x2="124" y2="76.5" gradientUnits="userSpaceOnUse"><stop class="rvx-s1"/><stop offset="1" class="rvx-s2"/></linearGradient>
+      <linearGradient id="rvx-g-word" x1="291.5" y1="-19.95" x2="296" y2="78.55" gradientUnits="userSpaceOnUse"><stop offset=".167" class="rvx-s1"/><stop offset="1" class="rvx-s2"/></linearGradient>
+      <symbol id="rvx-mark" viewBox="0 0 141 72"><path fill="url(#rvx-g-mark)" d="M16.5 36.5L41 71.5L26 71L0 36.5L26 0.5H41.5L16.5 36.5ZM115.5 0L141 36L115.5 71H98L125 34.5L99.5 0H115.5ZM98 58.5H87L70 42.5L54 58.5H42L70 31L98 58.5ZM67.5 27.5L62 33L42.5 14H54L67.5 27.5ZM78 33L72.5 27.5L86 14H97.5L78 33Z"/></symbol>
+      <symbol id="rvx-logo" viewBox="0 0 516 72"><path fill="url(#rvx-g-mark)" d="M16.5 36.5L41 71.5L26 71L0 36.5L26 0.5H41.5L16.5 36.5ZM115.5 0L141 36L115.5 71H98L125 34.5L99.5 0H115.5ZM98 58.5H87L70 42.5L54 58.5H42L70 31L98 58.5ZM67.5 27.5L62 33L42.5 14H54L67.5 27.5ZM78 33L72.5 27.5L86 14H97.5L78 33Z"/><path fill="url(#rvx-g-word)" d="M249 60.4999V14.9999H297V23.4999H260.5V33.4999H292V41.4999H260.5V51.4999H297V60.4999H249Z M389 60.4999V14.9999H437V23.4999H400.5V33.4999H432V41.4999H400.5V51.4999H437V60.4999H389Z M322.5 14.4999H310.5L337 60.4999H349L375 14.4999H363.5L343 49.4999L322.5 14.4999Z M175 60.5455V14.0001L213.364 14C216.879 14 219.879 14.6288 222.364 15.8864C224.864 17.1288 226.765 18.8939 228.068 21.1818C229.386 23.4545 230.045 26.1288 230.045 29.2045C230.045 32.2955 229.379 34.9546 228.045 37.1818C226.712 39.3939 224.78 41.0909 222.25 42.2727C219.735 43.4546 216.689 44.0455 213.114 44.0455L180.818 44.0455V36.1364L211.523 36.1364C213.401 36.1364 214.962 35.8788 216.205 35.3636C217.447 34.8485 218.371 34.0758 218.977 33.0455C219.598 32.0152 219.909 30.7348 219.909 29.2045C219.909 27.6591 219.598 26.3561 218.977 25.2955C218.371 24.2348 217.439 23.4318 216.182 22.8864C214.939 22.3258 213.371 22.0455 211.477 22.0455L184.841 22.0455V60.5455H175ZM216.661 43.8299L231.705 60.5455L218.977 60.5455L204.5 44.0455L216.661 43.8299Z M467.5 15.4999H453L477.5 37.4999L453 60.4999H466.5L515.5 15.4999H501.5L484.5 31.4999L467.5 15.4999Z M494 40.4999L487.5 45.9999L502 60.4999H516L494 40.4999Z"/></symbol>
+    </defs>
+  </svg>
   <div id="app">
     <header id="toolbar">
-      <div class="brand"><span class="logo"></span><span class="wordmark"><b>Revex</b>DBStudio</span></div>
+      <div class="brand" title="RevexDBStudio"><svg class="rvx-logo-tb" viewBox="0 0 516 72" role="img" aria-label="Revex"><use href="#rvx-logo"/></svg><span class="wordmark">DBStudio</span></div>
       <button class="tbtn" id="btn-new-conn" title="Nueva conexión (Ctrl+Shift+N)"><span class="i i-plus"></span>Conexión</button>
       <button class="tbtn" id="btn-new-console" title="Nueva consola (Ctrl+T)"><span class="i i-console"></span>Consola</button>
       <span class="tsep"></span>
@@ -44,7 +52,7 @@
         <div id="tabcontent">
           <div id="welcome">
             <div class="welcome-inner">
-              <div class="wl-mark"><span class="welcome-logo"></span><h1><b>Revex</b>DBStudio</h1></div>
+              <div class="wl-mark"><h1><svg class="rvx-logo-wl" viewBox="0 0 516 72" role="img" aria-label="Revex"><use href="#rvx-logo"/></svg><span>DBStudio</span></h1></div>
               <p class="wl-lead">Consulta, edita y compara tus bases de datos desde un solo lugar.</p>
               <div class="wl-actions">
                 <button class="btn primary big" id="welcome-new"><span class="i i-plus"></span>Nueva conexión</button>

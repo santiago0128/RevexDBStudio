@@ -931,7 +931,7 @@ function isLocked() { return locked; }
 function lockNow() {
   if (locked) return;
   locked = true;
-  const el = h(`<div class="lockscreen"><div class="lock-box"><div class="welcome-logo"></div><h2>RevexDBStudio está bloqueado</h2>
+  const el = h(`<div class="lockscreen"><div class="lock-box"><svg class="rvx-mark-lock" viewBox="0 0 141 72" aria-hidden="true"><use href="#rvx-mark"/></svg><h2>RevexDBStudio está bloqueado</h2>
     <input type="password" class="lock-pin" placeholder="PIN" autocomplete="off"><div class="lock-err"></div><button class="btn primary">Desbloquear</button></div></div>`);
   document.body.appendChild(el);
   const inp = $('.lock-pin', el);
