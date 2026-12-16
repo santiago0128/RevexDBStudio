@@ -12,6 +12,12 @@ const ai = require('./src/ai');
 
 let win;
 
+// Icono de la ventana al ejecutar desde el código (npm start). En la app instalada lo pone el ejecutable.
+const DEV_ICON = path.join(__dirname, 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
+const hasDevIcon = !app.isPackaged && fs.existsSync(DEV_ICON);
+// Sin esto, Windows agrupa la ventana bajo electron.exe y muestra su icono en la barra de tareas
+if (process.platform === 'win32') app.setAppUserModelId('com.revex.dbstudio');
+
 function createWindow() {
   const st = store.getState().window || {};
   win = new BrowserWindow({
@@ -20,6 +26,7 @@ function createWindow() {
     x: st.x, y: st.y,
     minWidth: 900,
     minHeight: 560,
+    ...(hasDevIcon && process.platform !== 'darwin' ? { icon: DEV_ICON } : {}),
     backgroundColor: '#1e1f22',
     title: 'RevexDBStudio',
     show: false, // se muestra cuando ya está pintada: sin destello en blanco
@@ -502,6 +509,7 @@ handle('update:install', () => { if (updater) updater.quitAndInstall(); return t
 
 /* ---------- Ciclo de vida ---------- */
 app.whenReady().then(() => {
+  if (hasDevIcon && process.platform === 'darwin' && app.dock) app.dock.setIcon(path.join(__dirname, 'build', 'icon.png'));
   buildMenu();
   createWindow();
   // Buscar actualizaciones unos segundos después de abrir (si hay URL configurada)
