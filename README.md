@@ -6,20 +6,37 @@ Gestor de bases de datos de escritorio al estilo de DataGrip, hecho con Electron
 
 ## Instalación y uso (desde el código)
 
-Requisitos: [Node.js](https://nodejs.org) 18 o superior.
+Requisitos: [Node.js](https://nodejs.org) 18 o superior y [Git](https://git-scm.com). **No hace falta Visual Studio, Xcode ni Python**: los módulos nativos (SQLite, Oracle) ya traen binarios para Windows, Mac y Linux, y el archivo `.npmrc` evita que npm intente compilarlos.
 
 ```bash
-npm install     # dependencias + módulo de SQLite compilado para Electron
-npm start       # abre la aplicación
+git clone https://github.com/santiago0128/RevexDBStudio.git
+cd RevexDBStudio
+npm install
+npm start
 ```
+
+La primera vez, `npm start` descarga Electron (unos 100 MB) y luego abre la aplicación.
 
 ### Generar los ejecutables
 
-```bash
-npm run dist:win          # instalador .exe + versión portable (carpeta dist/)
-npm run dist:win:firmado  # igual, pero firmando el .exe (ver «Firma digital»)
-npm run dist:mac          # .dmg (solo desde una Mac)
-npm run dist:linux        # AppImage
+| Comando | Qué genera (en la carpeta `dist/`) |
+|---|---|
+| `npm run dist:win` | Instalador `.exe` y versión portable de Windows |
+| `npm run dist:win:firmado` | Lo mismo, firmando el `.exe` (ver «Firma digital») |
+| `npm run dist:mac` | App para Mac (desde una Mac, o desde Linux para firmar después) |
+| `npm run dist:linux` | AppImage para Linux |
+
+Copia solo el comando, sin texto adicional: en Windows, lo que va después de `#` no es un comentario y se le pasaría al programa.
+
+### Si `npm install` falla en Windows
+
+- **`gyp ERR! find VS` o `Could not find any Visual Studio`**: tienes una copia del código anterior a la 1.5.0, sin el archivo `.npmrc`. Actualiza con `git pull` (o vuelve a clonar) y repite la instalación limpia de abajo.
+- **`EBUSY: resource busy or locked`**: algún programa tiene abierta la carpeta `node_modules` (RevexDBStudio, VS Code, una terminal en esa carpeta, OneDrive o el antivirus). Ciérralo y vuelve a intentarlo.
+- **`Cannot find module ...electron-builder\cli.js`**: la instalación anterior quedó a medias. Haz la instalación limpia:
+
+```bat
+rmdir /s /q node_modules
+npm install
 ```
 
 ## Funciones
